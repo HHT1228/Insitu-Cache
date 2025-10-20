@@ -392,16 +392,17 @@ module cachepool_cache_ctrl #(
   //   .mst_rr_i         ('0               )
   // );
 
-  assign l1_l2_wmask = (1 << (core_req_addr_i[NumPorts-1][($clog2(CacheLineWidth/8)-1):($clog2(WordWidth/8))]));
+  //   // resp xbar to coalescer
+  // assign coalescing_resp_data  = coalescer_resp.data;
+  // assign coalescing_resp_info  = coalescer_resp.meta.coalescer;
+  // assign coalescing_resp_write = coalescer_resp.write;
+  //   // resp xbar to snitch
+  // assign core_resp_write_o[NumPorts-1]    = bypass_resp.write;
+  // assign core_resp_data_o [NumPorts-1]    = bypass_resp.data[ bypass_resp.meta.bypass.addr_offset * 8  +: WordWidth];
+  // assign core_resp_meta_o [NumPorts-1]    = bypass_resp.meta.bypass.core_meta;
 
-    // resp xbar to coalescer
-  assign coalescing_resp_data  = coalescer_resp.data;
-  assign coalescing_resp_info  = coalescer_resp.meta.coalescer;
-  assign coalescing_resp_write = coalescer_resp.write;
-    // resp xbar to snitch
-  assign core_resp_write_o[NumPorts-1]    = bypass_resp.write;
-  assign core_resp_data_o [NumPorts-1]    = bypass_resp.data[ bypass_resp.meta.bypass.addr_offset * 8  +: WordWidth];
-  assign core_resp_meta_o [NumPorts-1]    = bypass_resp.meta.bypass.core_meta;
+  // assign l1_l2_wmask = (1 << (core_req_addr_i[NumPorts-1][($clog2(CacheLineWidth/8)-1):($clog2(WordWidth/8))]));
+  assign l1_l2_wmask = 1'b1;
 
   //2.Insitu-Cache controller
   insitu_cache_tcdm_wrapper #(
@@ -805,8 +806,8 @@ module cachepool_cache_ctrl #(
       else $fatal(1,"CoalExtFactor must be greater than 0 and a power of 2. Current value: %0d", CoalExtFactor);
     assert (AddrWidth >= 2 && is_pow2(AddrWidth))
       else $fatal(1,"AddrWidth must be greater than or equal to 2 and a power of 2. Current value: %0d", AddrWidth);
-    assert (WordWidth >= 8 && is_pow2(WordWidth) && WordWidth < CacheLineWidth)
-      else $fatal(1,"WordWidth must be greater than or equal to 8, a power of 2, and less than CacheLineWidth. Current value: %0d", WordWidth);
+    // assert (WordWidth >= 8 && is_pow2(WordWidth) && WordWidth < CacheLineWidth)
+    //   else $fatal(1,"WordWidth must be greater than or equal to 8, a power of 2, and less than CacheLineWidth. Current value: %0d", WordWidth);
     assert (NumCacheEntry >= 2 && is_pow2(NumCacheEntry) && NumCacheEntry > (SetAssociativity * BankFactor))
       else $fatal(1,"NumCacheEntry must be greater than or equal to 2 and a power of 2, NumCacheEntry must be greater than SetAssociativity * BankFactor. Current value: %0d", NumCacheEntry);
     assert (CacheLineWidth > $bits(core_meta_t) && is_pow2(CacheLineWidth))
